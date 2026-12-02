@@ -14,7 +14,7 @@ Add one row for each new project; keep the table on `main` current.
 
 | Experiment | Branch | Details |
 | --- | --- | --- |
-| — | — | No experiments yet. |
+| MLflow Learning Lab | [vorflux/mlflow-learning-lab](https://github.com/ArjunwadkarAjay/sandbox-experiments/tree/vorflux/mlflow-learning-lab) | Study MLflow's architecture and maintenance practices. Run ML inference tracing, classification/regression evaluation, and synthetic GenAI tracing/evaluation labs. Tools: Python, MLflow, scikit-learn, pandas, pytest; pinned MLflow source submodule. |
 
 Use a clickable branch link in each entry: `https://github.com/ArjunwadkarAjay/sandbox-experiments/tree/<branch-name>`.
 Describe the experiment's purpose and main tools in the Details column. Replace the placeholder row when you register the first experiment.
