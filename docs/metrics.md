@@ -37,7 +37,13 @@ Let `TP`, `TN`, `FP`, and `FN` be counts from the chosen positive-class decision
 | Log loss | Mean negative log probability assigned to the true class | Are predicted probabilities calibrated and confident for correct labels? | Requires probabilities; confidently wrong predictions are heavily penalized. |
 | ROC-AUC | Probability a random positive ranks above a random negative | Does the score rank classes across thresholds? | It does not select an operating threshold and may be optimistic for rare positives. |
 
-MLflow's default evaluator documents the binary-classifier keys as `recall`, `precision`, `f1_score`, `accuracy_score`, `log_loss`, and `roc_auc`; it also logs ROC and precision–recall plots. See [`evaluate()`](../upstream/mlflow/mlflow/models/evaluation/base.py#L1101) and the concrete implementation in [`_get_binary_classifier_metrics()`](../upstream/mlflow/mlflow/models/evaluation/evaluators/classifier.py#L468). For multiclass evaluation, inspect the distinct default keys (`accuracy_score`, `f1_score_micro`, `f1_score_macro`, `log_loss`) at [`evaluate()`](../upstream/mlflow/mlflow/models/evaluation/base.py#L1150); do not silently treat a binary F1 as the multiclass result.
+MLflow's default evaluator documents the binary-classifier keys as `recall`, `precision`, `f1_score`, `accuracy_score`, `log_loss`, and `roc_auc`; it also logs ROC and precision–recall plots. See [`evaluate()`](../upstream/mlflow/mlflow/models/evaluation/base.py#L1101) and the concrete implementation in [`_get_binary_classifier_metrics()`](../upstream/mlflow/mlflow/models/evaluation/evaluators/classifier.py#L502). For multiclass evaluation, inspect the distinct default keys (`accuracy_score`, `f1_score_micro`, `f1_score_macro`, `log_loss`) at [`evaluate()`](../upstream/mlflow/mlflow/models/evaluation/base.py#L1150); do not silently treat a binary F1 as the multiclass result.
+
+### Binary examples versus the Wine multiclass lab
+
+The definitions above use a single positive class, so they are the right mental model for a binary task. The starter Wine exercise has three classes. Its primary classification scorecard should therefore report **macro precision**, **macro recall**, **macro F1**, accuracy, log loss, and **one-vs-rest (OVR) macro ROC-AUC**. Macro averaging gives each class equal weight; it avoids letting a larger class dominate an aggregate precision, recall, or F1.
+
+The Wine baseline is a prior-probability dummy classifier: its label prediction is the training majority class, while its per-class probabilities are constant training priors. On the lab's fixed test split, that constant-probability baseline has OVR macro ROC-AUC `0.5`; treat that as the no-ranking baseline, not evidence of useful discrimination. Keep the binary metrics/examples when studying a binary problem, but do not report their positive-class forms as the Wine lab's main aggregate.
 
 ### Choose the threshold after stating the error cost
 
@@ -130,7 +136,7 @@ Human review remains the strongest check for nuanced factuality, harm, policy co
 
 ## Trace performance metrics: what they do and do not say
 
-A traced request supports operational measurements such as end-to-end latency, span latency, retrieval/tool-call counts, and provider-reported token counts/cost. [`start_span()`](../upstream/mlflow/mlflow/tracing/fluent.py#L545) records root/nested lifecycle; [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L116) persists spans. SQL trace persistence promotes selected analytics fields, including token usage and cost when supplied, as seen around [`SqlAlchemyStore.start_trace()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3952).
+A traced request supports operational measurements such as end-to-end latency, span latency, retrieval/tool-call counts, and provider-reported token counts/cost. [`start_span()`](../upstream/mlflow/mlflow/tracing/fluent.py#L545) records root/nested lifecycle; [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L113) persists spans. SQL trace persistence promotes selected analytics fields, including token usage and cost when supplied, as seen around [`SqlAlchemyStore.start_trace()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3952).
 
 Interpret them carefully:
 
@@ -143,7 +149,8 @@ Interpret them carefully:
 
 | Exercise | Report at minimum | Also retain |
 | --- | --- | --- |
-| Binary classifier | accuracy, precision, recall, F1, log loss, ROC-AUC; majority baseline | class balance, confusion matrix, chosen threshold, split seed |
+| Wine multiclass classifier | macro precision, macro recall, macro F1, accuracy, log loss, OVR macro ROC-AUC; prior-probability dummy baseline | class balance, confusion matrix, fixed split seed; baseline majority-label prediction and `0.5` OVR macro ROC-AUC |
+| Binary classifier (when applicable) | accuracy, positive-class precision/recall/F1, log loss, ROC-AUC; majority baseline | class balance, confusion matrix, chosen threshold, split seed |
 | Regressor | MAE, MSE, RMSE, R²; mean/median baseline | target units/distribution, residual examples, split policy |
 | Deterministic retrieval agent | exact match and/or clearly named keyword coverage; retrieval-structure check | question, expected facts, retrieved IDs/context, output, scorer version |
 | Optional OpenAI path | the same deterministic metrics plus sampled judge/human review | provider/model settings, unavailable/failed cases, latency/tokens/cost provenance |

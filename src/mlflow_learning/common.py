@@ -26,6 +26,11 @@ def configure_tracking(data_dir: Path, experiment_name: str) -> str:
             experiment_name, artifact_location=artifact_dir.as_uri()
         )
     else:
+        if experiment.lifecycle_stage != "active":
+            raise ValueError(
+                f"Experiment {experiment_name!r} is deleted. Restore it in MLflow "
+                "or select a new --data-dir before rerunning the lab."
+            )
         experiment_id = experiment.experiment_id
     mlflow.set_experiment(experiment_id=experiment_id)
     return experiment_id

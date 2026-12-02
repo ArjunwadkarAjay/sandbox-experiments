@@ -22,7 +22,7 @@ Start with the architecture guide: [`architecture.md`](architecture.md). At the 
 
 - [`AbstractStore`](../upstream/mlflow/mlflow/store/tracking/abstract_store.py#L63) is the tracking backend contract; the tracking URI registry selects a store in [`_register_tracking_stores()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L239).
 - [`ArtifactRepositoryRegistry`](../upstream/mlflow/mlflow/store/artifact/artifact_repository_registry.py#L27) maps a run/artifact URI scheme to the artifact implementation. Its built-in registrations begin at [line 120](../upstream/mlflow/mlflow/store/artifact/artifact_repository_registry.py#L120).
-- Python tracing has a distinct client/store path through [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) and [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L116).
+- Python tracing has a distinct client/store path through [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) and [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L113).
 - The Flask server's handlers retrieve their server-side tracking store with [`_get_tracking_store()`](../upstream/mlflow/mlflow/server/handlers.py#L792); the React trace route begins at [`ExperimentTracesPage`](../upstream/mlflow/mlflow/server/js/src/experiment-tracking/pages/experiment-traces/ExperimentTracesPage.tsx#L6).
 
 This is a maintenance lesson: “add a field” is not a useful implementation plan until you state which boundary owns it. A metric key, an artifact payload, a trace/span attribute, a REST field, a SQL column, and a UI-only filter have different contracts, storage, and tests.
@@ -194,7 +194,7 @@ This describes visible controls, not a claim of complete supply-chain coverage o
 **Goal:** understand a modern cross-cutting feature without reading all tracing code.
 
 1. Start at [`start_span()`](../upstream/mlflow/mlflow/tracing/fluent.py#L545) and list data attached at the instrumentation boundary.
-2. Continue through [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L116) and the store's trace methods.
+2. Continue through [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L113) and the store's trace methods.
 3. Inspect the SQL trace location decision in [`SqlAlchemyStore._get_trace_artifact_location_tag()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3912): identify what belongs in SQL versus artifact storage.
 4. Read [`ExperimentTracesPage`](../upstream/mlflow/mlflow/server/js/src/experiment-tracking/pages/experiment-traces/ExperimentTracesPage.tsx#L6) and then its imported component. Identify which server API/data shape it needs before proposing a UI change.
 5. Choose one test from `tests/tracing` and one from `tests/store/tracking` that protect the behavior. Note global-state cleanup fixtures that the test depends on.

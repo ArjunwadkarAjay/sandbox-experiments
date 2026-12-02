@@ -37,18 +37,41 @@ def normalize(text: str) -> str:
 
 
 @scorer
-def exact_match(outputs: str, expectations: dict) -> bool:
-    return normalize(outputs) == normalize(expectations["answer"])
+def exact_match(outputs: str | None, expectations: dict) -> bool:
+    return isinstance(outputs, str) and normalize(outputs) == normalize(expectations["answer"])
 
 
 @scorer
-def keyword_coverage(outputs: str, expectations: dict) -> float:
+def keyword_coverage(outputs: str | None, expectations: dict) -> float:
     """A lexical proxy, not a factuality or semantic-grounding measurement."""
     terms = expectations["required_terms"]
     if not terms:
         raise ValueError("keyword_coverage requires at least one expected term")
+    if not isinstance(outputs, str):
+        return 0.0
     text = f" {normalize(outputs)} "
     return sum(f" {normalize(term)} " in text for term in terms) / len(terms)
+
+
+def evaluation_counts(frame, expected_rows: int) -> dict:
+    """Make score denominators and missing predictions explicit in saved results."""
+    if frame is None:
+        raise RuntimeError("Evaluation returned no per-row results")
+    counts = {"expected_rows": expected_rows, "result_rows": len(frame), "scorers": {}}
+    # MLflow 3.18 returns trace-backed rows with `response`, not `outputs`.
+    outputs = frame.get("response", frame.get("outputs"))
+    counts["prediction_error_rows"] = (
+        len(frame) if outputs is None else int((~outputs.map(lambda value: isinstance(value, str))).sum())
+    )
+    for name in ("exact_match", "keyword_coverage"):
+        values = frame.get(f"{name}/value")
+        errors = frame.get(f"{name}/error_message")
+        scored = 0 if values is None else int(values.notna().sum())
+        counts["scorers"][name] = {
+            "scored_rows": scored, "unscored_rows": expected_rows - scored,
+            "errored_rows": 0 if errors is None else int(errors.notna().sum()),
+        }
+    return counts
 
 
 @mlflow.trace(name="retrieve_documents", span_type="RETRIEVER")
@@ -116,17 +139,25 @@ def run_lab(data_dir: Path, output_dir: Path, provider: str = "synthetic",
         with mlflow.start_run(run_name=f"genai-{variant}") as run:
             mlflow.set_tags({"lab": "genai", "variant": variant,
                              "provider": "synthetic" if variant == "baseline" else provider})
-            mlflow.log_params({"evaluation_rows": len(EVALUATION_DATA), "model": model or "none-synthetic"})
+            mlflow.log_params({"evaluation_rows": len(EVALUATION_DATA),
+                               "model": (model or "none-synthetic") if variant == "candidate" else "none-synthetic"})
             result = mlflow.genai.evaluate(
                 data=EVALUATION_DATA, predict_fn=agent, scorers=[exact_match, keyword_coverage],
             )
             metrics = {key: float(value) for key, value in result.metrics.items()}
-            record = {"variant": variant, "run_id": run.info.run_id, "metrics": metrics}
+            counts = evaluation_counts(result.result_df, len(EVALUATION_DATA))
+            record = {"variant": variant, "run_id": run.info.run_id, "metrics": metrics, "counts": counts}
             summary["evaluations"].append(record)
             mlflow.log_dict(record, "evaluation_summary.json")
             if result.result_df is not None:
                 output_dir.mkdir(parents=True, exist_ok=True)
                 result.result_df.to_json(output_dir / f"genai_{variant}_rows.json", orient="records", indent=2)
+            if counts["result_rows"] != len(EVALUATION_DATA) or any(
+                scorer_counts["unscored_rows"] or scorer_counts["errored_rows"]
+                for scorer_counts in counts["scorers"].values()
+            ):
+                save_json(output_dir / "genai_summary.json", summary)
+                raise RuntimeError("Incomplete evaluation scores; inspect the saved row counts and errors")
     if include_failure:
         with mlflow.start_run(run_name="genai-intentional-failure"):
             try:

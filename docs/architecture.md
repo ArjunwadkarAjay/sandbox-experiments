@@ -50,7 +50,7 @@ The explicit [`MlflowClient.log_metric()`](../upstream/mlflow/mlflow/tracking/cl
 - `http`/`https` URI → `RestStore`;
 - supported database URI → `SqlAlchemyStore` when SQLAlchemy is available.
 
-See [`_register_tracking_stores()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L218). This is why changing a tracking URI changes the persistence route without changing calls such as `mlflow.log_metric()`.
+See [`_register_tracking_stores()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L239). This is why changing a tracking URI changes the persistence route without changing calls such as `mlflow.log_metric()`.
 
 The lower-level [`TrackingServiceClient`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py) resolves its [`store`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L96) through that factory. Its [`create_run()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L159), [`log_metric()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L335), and [`log_batch()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L507) are concise places to follow calls down to the selected store.
 
@@ -78,7 +78,7 @@ The server selects and caches its tracking store in [`_get_tracking_store()`](..
 
 ## 3. Artifacts: a second persistence path
 
-Run metadata contains an artifact URI. On upload, [`TrackingServiceClient._get_artifact_repo()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L633) first fetches the run to obtain `run.info.artifact_uri`, then uses [`get_artifact_repository()`](../upstream/mlflow/mlflow/store/artifact/artifact_repository_registry.py#L144) to select an implementation. [`log_artifact()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L660) uploads to that repository.
+Run metadata contains an artifact URI. On upload, [`TrackingServiceClient._get_artifact_repo()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L630) first fetches the run to obtain `run.info.artifact_uri`, then uses [`get_artifact_repository()`](../upstream/mlflow/mlflow/store/artifact/artifact_repository_registry.py#L144) to select an implementation. [`log_artifact()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L660) uploads to that repository.
 
 This explains an important operational detail: a remote tracking server and an artifact store are related configuration choices but are not the same service. A run can have metadata in a SQL backend while its files live in an object store or a server-proxied artifact endpoint. The common `runs:/` URI is resolved by [`RunsArtifactRepository.get_underlying_uri()`](../upstream/mlflow/mlflow/store/artifact/runs_artifact_repo.py#L48).
 
@@ -92,9 +92,9 @@ Manual tracing enters through:
 
 `start_span()` creates a span in the OpenTelemetry-backed provider, gets the corresponding live MLflow span from the in-memory trace manager, and ends it when the context exits. When the span is a root span, ending it finalizes the trace; the source docstring states that “the entire trace will be logged when the root span is ended.” Nested spans provide the hierarchy needed to inspect retrieval, tool calls, model calls, and application code in one request.
 
-The persistence-facing [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) calls `store.start_trace()`, while [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L116) calls `store.log_spans()`. The REST implementation starts at [`RestStore.start_trace()`](../upstream/mlflow/mlflow/store/tracking/rest_store.py#L415); its V3 fallback is intentionally retained for older servers.
+The persistence-facing [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) calls `store.start_trace()`, while [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L113) calls `store.log_spans()`. The REST implementation starts at [`RestStore.start_trace()`](../upstream/mlflow/mlflow/store/tracking/rest_store.py#L415); its V3 fallback is intentionally retained for older servers.
 
-For SQL backends, trace indexable fields are persisted in SQL, while the source explicitly notes that trace data is stored as file artifacts under the experiment's `traces/<trace-id>/artifacts` area. See [`SqlAlchemyStore._get_trace_artifact_location_tag()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3912) and [`SqlAlchemyStore.start_trace()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3952). Do not assume every detail of a trace is a database column.
+For SQL backends, persistence is not “index in SQL, payload only in artifacts.” [`SqlAlchemyStore.log_spans()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L5802) writes spans through database sessions, and [`SqlSpan`](../upstream/mlflow/mlflow/store/tracking/dbmodels/models.py#L2263) has a `content` column for full span JSON as well as queryable span fields. Trace information/index fields are also SQL rows. Separately, MLflow assigns each trace an artifact location under the experiment's `traces/<trace-id>/artifacts` area via [`SqlAlchemyStore._get_trace_artifact_location_tag()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3912). Follow both the SQL rows and trace artifact location when investigating trace persistence.
 
 ## 5. UI: a client of the same backend
 

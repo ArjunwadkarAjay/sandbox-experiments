@@ -36,3 +36,9 @@ def test_keyword_coverage_counts_whole_phrases():
 def test_empty_keyword_expectation_is_invalid():
     with pytest.raises(ValueError, match="at least one"):
         keyword_coverage(outputs="anything", expectations={"required_terms": []})
+
+
+def test_missing_prediction_scores_zero():
+    expected = {"answer": "nested spans", "required_terms": ["nested spans"]}
+    assert exact_match(outputs=None, expectations=expected) is False
+    assert keyword_coverage(outputs=None, expectations=expected) == 0

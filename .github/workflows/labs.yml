@@ -27,6 +27,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e '.[dev]'
+      - run: python -m pip check
       - run: python -m pytest -q
       - run: mlflow-ml-lab
       - run: mlflow-genai-lab --include-failure

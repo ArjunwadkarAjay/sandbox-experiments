@@ -81,11 +81,11 @@ Both metrics are lexical proxies. Neither measures factuality, semantic groundin
 
 Traces show the agent, retrieval, and answer-generation spans. Synthetic generation uses a chain span, not a fabricated LLM span. The lab does not invent token or cost measurements. `--include-failure` adds an intentional retrieval error trace outside the scored dataset. The lab catches that expected error and completes normally.
 
-Read `outputs/genai_summary.json` and the per-row `outputs/genai_*_rows.json` files.
+Read `outputs/genai_summary.json` and the per-row `outputs/genai_*_rows.json` files. The summary includes prediction-error counts and each scorer's denominator. Missing predictions score zero. Incomplete scorer results fail the run rather than silently producing a smaller denominator.
 
 ## Optional: use a real model
 
-This mode sends questions and the toy documents to OpenAI and can incur charges. It requires a provider account and a model available to that account.
+This mode sends questions and the toy documents to OpenAI and can incur charges. It requires a provider account and a model available to that account. MLflow normally makes one preflight prediction before scoring the six questions: expect seven candidate calls before any provider retries. The baseline and intentional failure stay synthetic.
 
 ```bash
 python -m pip install -e '.[dev,openai]'
@@ -108,6 +108,8 @@ mlflow ui --backend-store-uri "sqlite:///$(pwd)/data/mlflow.db" --host 127.0.0.1
 Open http://127.0.0.1:5000 on the machine that runs the command. Keep this learning server private; no authentication is configured. Use the experiments `mlflow-learning-ml` and `mlflow-learning-genai`.
 
 CLI flags `--data-dir` and `--output-dir` select other local directories. Run the UI against the same database when you change `--data-dir`. Generated stores and outputs remain untracked. The UI command is provided for local study; CLI validation does not verify browser behavior.
+
+Existing experiments retain absolute artifact locations. If you move the checkout, use a fresh `--data-dir` or manage the old paths deliberately. If you delete a lab experiment, restore it before rerunning against the same store.
 
 ## Read and investigate
 

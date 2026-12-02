@@ -42,8 +42,8 @@ Read these paths in order:
 
 1. [`start_run()`](../upstream/mlflow/mlflow/tracking/fluent.py#L449), [`log_metric()`](../upstream/mlflow/mlflow/tracking/fluent.py#L1144), and [`log_artifact()`](../upstream/mlflow/mlflow/tracking/fluent.py#L1637): active-run behavior.
 2. [`MlflowClient.log_metric()`](../upstream/mlflow/mlflow/tracking/client.py#L2344) and [`TrackingServiceClient.log_batch()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L507): explicit client delegation.
-3. [`_register_tracking_stores()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L218) and [`_get_store()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L265): why URI schemes select a different store.
-4. [`TrackingServiceClient._get_artifact_repo()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L633): why artifact uploading is a separate path.
+3. [`_register_tracking_stores()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L239) and [`_get_store()`](../upstream/mlflow/mlflow/tracking/_tracking_service/utils.py#L265): why URI schemes select a different store.
+4. [`TrackingServiceClient._get_artifact_repo()`](../upstream/mlflow/mlflow/tracking/_tracking_service/client.py#L630): why artifact uploading is a separate path.
 
 **Questions to answer:**
 
@@ -93,7 +93,7 @@ Source-reading route:
 4. Retrieve traces with [`search_traces()`](../upstream/mlflow/mlflow/tracing/fluent.py#L1011) and inspect inputs, outputs, selected documents, timing, and errors.
 5. Associate the trace with the intended experiment/run deliberately; do not assume an active run automatically communicates every trace destination choice.
 
-Read the persistence interface at [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) and [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L116). For SQL-backed storage, trace index information is persisted in the database while trace data has an artifact location; see [`SqlAlchemyStore._get_trace_artifact_location_tag()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3912).
+Read the persistence interface at [`TracingClient.start_trace()`](../upstream/mlflow/mlflow/tracing/client.py#L101) and [`TracingClient.log_spans()`](../upstream/mlflow/mlflow/tracing/client.py#L113). For SQL-backed storage, [`SqlAlchemyStore.log_spans()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L5802) writes [`SqlSpan`](../upstream/mlflow/mlflow/store/tracking/dbmodels/models.py#L2263) rows, including full span JSON content and queryable fields; trace information/index fields are SQL rows too. The trace additionally receives an artifact location through [`SqlAlchemyStore._get_trace_artifact_location_tag()`](../upstream/mlflow/mlflow/store/tracking/sqlalchemy_store.py#L3912). Investigate both storage paths rather than treating the artifact location as the only span payload.
 
 **Checkpoint:** inspect at least one trace tree before trusting aggregate evaluation. Verify that a retrieval span records the selected evidence rather than only the final answer.
 
