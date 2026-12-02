@@ -16,12 +16,12 @@ This project lives on [`vorflux/mlflow-learning-lab`](https://github.com/Arjunwa
 
 Use Python 3.10 or later, Git, MLflow, scikit-learn, pandas, and pytest. Python 3.12 is the local validation target.
 
-[`upstream/mlflow`](upstream/mlflow) is a Git submodule of https://github.com/mlflow/mlflow. It contains MLflow's main codebase, not copies of every project that MLflow integrates with.
+[`upstream/mlflow`](https://github.com/mlflow/mlflow/tree/ba41106d110b67096384da12b6b85473457598db) is a Git submodule of https://github.com/mlflow/mlflow. It contains MLflow's main codebase, not copies of every project that MLflow integrates with.
 
 - Source release: **v3.18.0**.
 - Source commit: `ba41106d110b67096384da12b6b85473457598db`.
 - Installed package: **mlflow==3.18.0**, matching the source release.
-- Upstream license: [Apache License 2.0](upstream/mlflow/LICENSE.txt).
+- Upstream license: [Apache License 2.0](https://github.com/mlflow/mlflow/blob/ba41106d110b67096384da12b6b85473457598db/LICENSE.txt).
 
 The default environment installs the released package. It does not install the submodule in editable mode. Editing upstream source does not change the running package.
 
