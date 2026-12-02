@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlflow-learning-lab"
+version = "0.1.0"
+description = "Source-study workspace and offline ML/GenAI evaluation labs for MLflow"
+requires-python = ">=3.10"
+dependencies = [
+  "mlflow==3.18.0",
+  "pandas>=2.1,<4",
+  "scikit-learn>=1.5,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+openai = ["openai>=1.66,<3"]
+
+[project.scripts]
+mlflow-ml-lab = "mlflow_learning.ml_lab:main"
+mlflow-genai-lab = "mlflow_learning.genai_lab:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

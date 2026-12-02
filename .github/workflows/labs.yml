@@ -1,0 +1,32 @@
+name: MLflow learning labs
+
+on:
+  push:
+    branches: [vorflux/mlflow-learning-lab]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-labs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      MLFLOW_DISABLE_TELEMETRY: 'true'
+      MLFLOW_GENAI_EVAL_MAX_WORKERS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q
+      - run: mlflow-ml-lab
+      - run: mlflow-genai-lab --include-failure
