@@ -1,0 +1,8 @@
+[package]
+name = "rust-learning-lab"
+version = "0.1.0"
+edition = "2024"
+description = "Small runnable programs for learning Rust concepts one at a time"
+license = "MIT"
+
+[dependencies]

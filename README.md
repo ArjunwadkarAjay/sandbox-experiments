@@ -1,28 +1,72 @@
-# Sandbox Experiments
+# Rust Learning Lab
 
-My personal space for experimentation and learning through random ideas. Each experiment lives on a separate branch.
+Learn Rust by reading, running, and tweaking small single-concept programs. Each file under `src/bin/` is a self-contained lesson you can run on its own.
 
-## Repository structure
+## Purpose
 
-- `main` holds this experiment index and the shared agent instructions.
-- Each project branch holds one experiment, its code, and its own `README.md`.
-- Experiments can use different languages, tools, and dependencies. Follow the README on the selected branch for setup instructions.
+Build a working mental model of Rust's core ideas — ownership, types, error handling, traits, and concurrency — by running tiny programs rather than reading long chapters. Every example is heavily commented and intentionally short.
 
-## Experiments
+## Tools
 
-Add one row for each new project; keep the table on `main` current.
+- Rust (stable toolchain via [rustup](https://rustup.rs/)) — `rustc` 1.100+, Cargo (build tool & test runner)
+- No third-party crates; everything uses only the standard library so the focus stays on the language
 
-| Experiment | Branch | Details |
+## Setup
+
+```bash
+# Install Rust if you don't have it
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+
+# From the repository root (this branch)
+cargo build
+```
+
+## Experiments (lessons)
+
+Run any lesson individually with `cargo run --bin <name>`:
+
+| # | Concept | Command |
 | --- | --- | --- |
-| MLflow Learning Lab | [vorflux/mlflow-learning-lab](https://github.com/ArjunwadkarAjay/sandbox-experiments/tree/vorflux/mlflow-learning-lab) | Study MLflow's architecture and maintenance practices. Run ML inference tracing, classification/regression evaluation, and synthetic GenAI tracing/evaluation labs. Tools: Python, MLflow, scikit-learn, pandas, pytest; pinned MLflow source submodule. |
+| 01 | Variables, mutability, shadowing, scalar types | `cargo run --bin variables` |
+| 02 | Ownership, borrowing, references, slices | `cargo run --bin ownership` |
+| 03 | Modules, visibility, lib crate vs bins | `cargo run --bin modules` |
+| 04 | Structs, enums, `impl`, pattern matching | `cargo run --bin structs_enums` |
+| 05 | Collections: `Vec`, `String`, `HashMap` | `cargo run --bin collections` |
+| 06 | Error handling: `Option`, `Result`, `?` | `cargo run --bin error_handling` |
+| 07 | Generics and traits | `cargo run --bin traits_generics` |
+| 08 | Iterators and closures | `cargo run --bin iterators` |
+| 09 | Threads, channels, `Arc<Mutex<T>>` | `cargo run --bin concurrency` |
 
-Use a clickable branch link in each entry: `https://github.com/ArjunwadkarAjay/sandbox-experiments/tree/<branch-name>`.
-Describe the experiment's purpose and main tools in the Details column. Replace the placeholder row when you register the first experiment.
+Run everything in sequence:
 
-## Start a new project
+```bash
+for b in variables ownership modules structs_enums collections error_handling traits_generics iterators concurrency; do
+  echo "=== $b ==="
+  cargo run --quiet --bin "$b"
+done
+```
 
-Follow [AGENTS.md](AGENTS.md) to create a project branch from `main`, add its README, and register the experiment here.
+## Test instructions
 
-## Explore an experiment
+```bash
+cargo test        # unit tests in src/lib.rs + integration tests in tests/
+cargo run --bin modules   # demonstrates the library crate used by the tests
+```
 
-Select a branch from the experiment index. Read that branch's `README.md` for the project overview, setup, and run instructions.
+## Layout
+
+```
+src/lib.rs          # library crate: shared `math` module + unit tests
+src/bin/*.rs        # one runnable lesson per concept
+tests/math_test.rs  # integration test using the library crate from outside
+```
+
+## Status / pending
+
+- [x] Toolchain installed and project builds
+- [x] Lessons 01–09 implemented and runnable
+- [x] Unit + integration tests passing
+- [ ] Pending: add lessons on lifetimes and smart pointers (`Box`, `Rc`, `RefCell`)
+- [ ] Pending: add a lesson on `cargo` workflows (features, workspaces)
+- [ ] Pending: add `rustfmt`/`clippy` checks to the workflow
