@@ -1,0 +1,27 @@
+error[E0433]: cannot find module or crate `math` in this scope
+  --> variants/02-no-extern.rs:12:32
+   |
+12 |     println!("add(2, 3) = {}", math::add(2, 3));
+   |                                ^^^^ use of unresolved module or unlinked crate `math`
+   |
+   = help: you might be missing a crate named `math`
+
+error[E0433]: cannot find module or crate `math` in this scope
+  --> variants/02-no-extern.rs:13:36
+   |
+13 |     println!("fibonacci(10) = {}", math::fibonacci(10));
+   |                                    ^^^^ use of unresolved module or unlinked crate `math`
+   |
+   = help: you might be missing a crate named `math`
+
+error[E0433]: cannot find module or crate `math` in this scope
+  --> variants/02-no-extern.rs:14:28
+   |
+14 |     println!("0°C = {}°F", math::celsius_to_fahrenheit(0.0));
+   |                            ^^^^ use of unresolved module or unlinked crate `math`
+   |
+   = help: you might be missing a crate named `math`
+
+error: aborting due to 3 previous errors
+
+For more information about this error, try `rustc --explain E0433`.

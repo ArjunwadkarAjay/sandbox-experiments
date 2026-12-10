@@ -1,0 +1,22 @@
+error[E0382]: borrow of moved value: `numbers`
+  --> variants/01-into-iter-moves.rs:19:32
+   |
+ 6 |     let numbers = vec![5, 12, 8, 1, 9, 3];
+   |         ------- move occurs because `numbers` has type `Vec<i32>`, which does not implement the `Copy` trait
+...
+17 |     let consumed: Vec<i32> = numbers.into_iter().collect();
+   |                                      ----------- `numbers` moved due to this method call
+18 |     println!("consumed = {consumed:?}");
+19 |     println!("numbers again = {numbers:?}");
+   |                                ^^^^^^^ value borrowed here after move
+   |
+note: `std::iter::IntoIterator::into_iter` takes ownership of the receiver `self`, which moves `numbers`
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/collect.rs:312:17
+help: you can `clone` the value and consume it, but this might not be your desired behavior
+   |
+17 |     let consumed: Vec<i32> = numbers.clone().into_iter().collect();
+   |                                     ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.

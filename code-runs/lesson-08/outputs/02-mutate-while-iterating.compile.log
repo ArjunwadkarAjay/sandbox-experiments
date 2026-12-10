@@ -1,0 +1,31 @@
+error[E0596]: cannot borrow `numbers` as mutable, as it is not declared as mutable
+  --> variants/02-mutate-while-iterating.rs:10:9
+   |
+10 |         numbers.push(*n);
+   |         ^^^^^^^ cannot borrow as mutable
+   |
+help: consider changing this to be mutable
+   |
+ 6 |     let mut numbers = vec![5, 12, 8, 1, 9, 3];
+   |         +++
+
+error[E0502]: cannot borrow `numbers` as mutable because it is also borrowed as immutable
+  --> variants/02-mutate-while-iterating.rs:10:9
+   |
+ 9 |       for n in numbers.iter() {
+   |       -        --------------
+   |       |        |
+   |       |        immutable borrow occurs here
+   |  _____|        immutable borrow later used here
+   | |
+10 | |         numbers.push(*n);
+   | |         ^^^^^^^^^^^^^^^^ mutable borrow occurs here
+11 | |     }
+   | |_____- this for loop borrows `numbers` immutably, preventing mutation within its body
+   |
+   = help: consider using an index-based loop instead, or collecting modifications into a separate collection
+
+error: aborting due to 2 previous errors
+
+Some errors have detailed explanations: E0502, E0596.
+For more information about an error, try `rustc --explain E0502`.

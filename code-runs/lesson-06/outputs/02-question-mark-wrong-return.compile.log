@@ -1,0 +1,36 @@
+error[E0308]: mismatched types
+  --> variants/02-question-mark-wrong-return.rs:37:9
+   |
+36 |     match double_str("oops") {
+   |           ------------------ this expression has type `i32`
+37 |         Ok(n) => println!("unexpected success: {n}"),
+   |         ^^^^^ expected `i32`, found `Result<_, _>`
+   |
+   = note: expected type `i32`
+              found enum `Result<_, _>`
+
+error[E0308]: mismatched types
+  --> variants/02-question-mark-wrong-return.rs:38:9
+   |
+36 |     match double_str("oops") {
+   |           ------------------ this expression has type `i32`
+37 |         Ok(n) => println!("unexpected success: {n}"),
+38 |         Err(e) => println!("recovered from error: {e}"),
+   |         ^^^^^^ expected `i32`, found `Result<_, _>`
+   |
+   = note: expected type `i32`
+              found enum `Result<_, _>`
+
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> variants/02-question-mark-wrong-return.rs:45:27
+   |
+43 | fn double_str(s: &str) -> i32 {
+   | ----------------------------- this function should return `Result` or `Option` to accept `?`
+44 |     // EXPERIMENT: return type is plain i32, but the body still uses `?`
+45 |     let n: i32 = s.parse()?; // early return on Err, otherwise the value
+   |                           ^ cannot use the `?` operator in a function that returns `i32`
+
+error: aborting due to 3 previous errors
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

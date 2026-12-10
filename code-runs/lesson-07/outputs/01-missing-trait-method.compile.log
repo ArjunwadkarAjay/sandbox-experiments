@@ -1,0 +1,10 @@
+error: associated function in `impl` without body
+  --> variants/01-missing-trait-method.rs:37:5
+   |
+37 |     fn describe(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^-
+   |                                 |
+   |                                 help: provide a definition for the function: `{ <body> }`
+
+error: aborting due to 1 previous error
+

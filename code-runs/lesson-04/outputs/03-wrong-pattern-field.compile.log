@@ -1,0 +1,15 @@
+error[E0026]: variant `Message::Move` does not have a field named `z`
+  --> variants/03-wrong-pattern-field.rs:44:28
+   |
+44 |         Message::Move { x, z } => println!("moving to ({x}, {z})"), // EXPERIMENT: pattern says `z`, field is `y`
+   |                            ^ variant `Message::Move` does not have this field
+   |
+help: a field with a similar name exists
+   |
+44 -         Message::Move { x, z } => println!("moving to ({x}, {z})"), // EXPERIMENT: pattern says `z`, field is `y`
+44 +         Message::Move { x, y } => println!("moving to ({x}, {z})"), // EXPERIMENT: pattern says `z`, field is `y`
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0026`.

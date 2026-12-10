@@ -1,0 +1,10 @@
+warning: unused variable: `handle`
+  --> variants/01-no-join.rs:13:9
+   |
+13 |     let handle = thread::spawn(move || {
+   |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_handle`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+

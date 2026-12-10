@@ -1,0 +1,24 @@
+error[E0373]: closure may outlive the current function, but it borrows `greeting`, which is owned by the current function
+  --> variants/02-closure-needs-move.rs:13:32
+   |
+13 |     let handle = thread::spawn(|| { // EXPERIMENT: dropped `move` — closure borrows greeting
+   |                                ^^ may outlive borrowed value `greeting`
+14 |         println!("spawned: {greeting}");
+   |                             -------- `greeting` is borrowed here
+   |
+note: function requires argument type to outlive `'static`
+  --> variants/02-closure-needs-move.rs:13:18
+   |
+13 |       let handle = thread::spawn(|| { // EXPERIMENT: dropped `move` — closure borrows greeting
+   |  __________________^
+14 | |         println!("spawned: {greeting}");
+15 | |     });
+   | |______^
+help: to force the closure to take ownership of `greeting` (and any other referenced variables), use the `move` keyword
+   |
+13 |     let handle = thread::spawn(move || { // EXPERIMENT: dropped `move` — closure borrows greeting
+   |                                ++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0373`.

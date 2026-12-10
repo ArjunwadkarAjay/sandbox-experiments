@@ -1,0 +1,3 @@
+# build artifacts from experiments — logs are kept, binaries are not
+outputs/*
+!outputs/*.compile.log

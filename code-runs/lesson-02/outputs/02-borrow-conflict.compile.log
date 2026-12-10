@@ -1,0 +1,13 @@
+error[E0502]: cannot borrow `greeting` as mutable because it is also borrowed as immutable
+  --> variants/02-borrow-conflict.rs:28:5
+   |
+27 |     let borrowed = &greeting;       // EXPERIMENT: hold a live immutable borrow
+   |                    --------- immutable borrow occurs here
+28 |     greeting.push_str("!!");       // ...while trying to mutate
+   |     ^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here
+29 |     println!("borrow: borrowed = {borrowed}, greeting = {greeting}");
+   |                                   -------- immutable borrow later used here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.

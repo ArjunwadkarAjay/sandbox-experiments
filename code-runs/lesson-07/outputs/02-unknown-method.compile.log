@@ -1,0 +1,12 @@
+error[E0599]: no method named `explode` found for struct `Sensor` in the current scope
+  --> variants/02-unknown-method.rs:65:12
+   |
+22 | struct Sensor {
+   | ------------- method `explode` not found for this struct
+...
+65 |     sensor.explode(); // EXPERIMENT: no such method on Sensor
+   |            ^^^^^^^ method not found in `Sensor`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

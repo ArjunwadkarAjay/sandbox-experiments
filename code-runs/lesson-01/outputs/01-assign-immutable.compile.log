@@ -1,0 +1,17 @@
+error[E0384]: cannot assign twice to immutable variable `score`
+ --> variants/01-assign-immutable.rs:9:5
+  |
+7 |     let score = 10;
+  |         ----- first assignment to `score`
+8 |     println!("score = {score}");
+9 |     score = 20; // EXPERIMENT: reassign an immutable binding
+  |     ^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+7 |     let mut score = 10;
+  |         +++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0384`.
